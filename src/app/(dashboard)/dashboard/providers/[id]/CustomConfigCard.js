@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import PropTypes from "prop-types";
-import { Card, Badge, Input } from "@/shared/components";
+import { Card, Badge } from "@/shared/components";
 import { useNotificationStore } from "@/store/notificationStore";
 
 // Mirrors the server-side gate in /api/providers/[id]/overrides — client check is UX only
@@ -112,23 +112,22 @@ export default function CustomConfigCard({ providerId }) {
               const overridden = row.name.trim() in builtin && row.value !== builtin[row.name.trim()];
               return (
                 <div key={i} className="flex items-center gap-2">
-                  <Input
+                  <input
                     value={row.name}
                     onChange={(e) => setRow(i, "name", e.target.value)}
                     placeholder="Header-Name"
                     spellCheck={false}
-                    variant="outline"
-                    className="w-44"
+                    className="w-44 rounded-md border border-border bg-background px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
                   />
-                  <Input
+                  <input
                     value={row.value}
                     onChange={(e) => setRow(i, "value", e.target.value)}
                     placeholder="Value"
                     spellCheck={false}
                     title={overridden ? "Overridden" : row.name.trim() in builtin ? "Registry default" : ""}
-                    variant="outline"
-                    className="min-w-0 flex-1"
-                    inputClassName={overridden ? "ring-1 ring-amber-400/60" : undefined}
+                    className={`min-w-0 flex-1 rounded-md border bg-background px-2 py-1.5 text-sm focus:border-brand-500 focus:outline-none ${
+                      overridden ? "border-amber-400/60" : "border-border"
+                    }`}
                   />
                   <button
                     type="button"
@@ -165,7 +164,7 @@ export default function CustomConfigCard({ providerId }) {
                 type="button"
                 disabled={saving}
                 onClick={save}
-                className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-white hover:opacity-90 disabled:opacity-50"
+                className="rounded-full bg-[#e56a4a] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#c24a2f] disabled:opacity-50"
               >
                 {saving ? "Saving..." : "Save"}
               </button>

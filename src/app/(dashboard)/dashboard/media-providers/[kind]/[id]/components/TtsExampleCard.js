@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, Input, Select } from "@/shared/components";
-import Textarea from "@/shared/components/Textarea";
+import { Card, Modal } from "@/shared/components";
 import { AI_PROVIDERS, getProviderAlias } from "@/shared/constants/providers";
 import { getModelsByProviderId, getModelKind } from "@/shared/constants/models";
 import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
@@ -75,6 +74,18 @@ export function TtsExampleCard({ providerId }) {
     }
     return "";
   });
+
+  // Live model list (providers with config.modelsEndpoint); null → static list below
+  const [liveModels, setLiveModels] = useState(null);
+  useEffect(() => {
+    if (!config.modelsEndpoint) return;
+    let cancelled = false;
+    fetch(config.modelsEndpoint)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!cancelled && d?.source === "live" && d.models?.length) setLiveModels(d.models); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [providerId, config.modelsEndpoint]);
 
   // Form state
   const [input, setInput]               = useState("Hello, this is a text to speech test.");
@@ -368,50 +379,47 @@ export function TtsExampleCard({ providerId }) {
           {/* Model selector — prefer PROVIDER_MODELS[kind=tts], else providerModels via modelKey */}
           {providerId === "selfhosted-tts" && (
             <Row label="Model">
-              <Input
+              <input
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
                 placeholder="e.g. kokoro or Qwen3-TTS-12Hz-1.7B-CustomVoice-bf16"
-                variant="outline"
-                className="w-full"
-                inputClassName="font-mono"
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
               />
             </Row>
           )}
           {providerId !== "selfhosted-tts" && config.hasModelSelector && (config.modelKey || getModelsByProviderId(providerId).some(m => getModelKind(m) === "tts")) && (
             <Row label="Model">
-              <Select
+              <select
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
-                options={(() => {
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
+              >
+                {(() => {
                   const ttsModels = getModelsByProviderId(providerId).filter(m => getModelKind(m) === "tts");
-                  return (ttsModels.length ? ttsModels : getModelsByProviderId(config.modelKey) || []).map((m) => (
-                    { value: m.id, label: m.name || m.id }
+                  const list = (config.modelsEndpoint && liveModels) || (ttsModels.length ? ttsModels : getModelsByProviderId(config.modelKey) || []);
+                  return list.map((m) => (
+                    <option key={m.id} value={m.id}>{m.name || m.id}</option>
                   ));
                 })()}
-                variant="outline"
-                className="w-full"
-              />
+              </select>
             </Row>
           )}
 
           {/* Language hint dropdown (Gemini, Xiaomi MiMo) — sends body.language to guide pronunciation */}
           {config.hasLanguageHint && (
             <Row label="Language">
-              <Select
+              <select
                 value={languageHint}
                 onChange={(e) => setLanguageHint(e.target.value)}
-                options={[
-                  { value: "", label: "Auto-detect" },
-                  ...(config.languageOptions || GOOGLE_TTS_LANGUAGES).map((l) =>
-                    typeof l === "string"
-                      ? { value: l, label: l }
-                      : { value: l.name, label: l.name }
-                  ),
-                ]}
-                variant="outline"
-                className="w-full"
-              />
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
+              >
+                <option value="">Auto-detect</option>
+                {(config.languageOptions || GOOGLE_TTS_LANGUAGES).map((l) =>
+                  typeof l === "string"
+                    ? <option key={l} value={l}>{l}</option>
+                    : <option key={l.id} value={l.name}>{l.name}</option>
+                )}
+              </select>
             </Row>
           )}
 
@@ -460,10 +468,10 @@ export function TtsExampleCard({ providerId }) {
                     {v.language ? ` · ${v.language}` : ""}
                     {v.gender ? ` · ${v.gender[0].toUpperCase()}` : ""}
                     {v.free_users_allowed === true && (
-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-green-500/15 text-green-600 border border-green-500/20">Free</span>
+                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-green-500/15 text-green-700 border border-green-500/20">Free</span>
                     )}
                     {v.free_users_allowed === false && (
-                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-amber-500/15 text-amber-600 border border-amber-500/20">Paid</span>
+                      <span className="ml-1.5 px-1 py-0.5 text-[9px] font-semibold rounded bg-amber-500/15 text-amber-700 border border-amber-500/20">Paid</span>
                     )}
                   </button>
                 ))}
@@ -476,16 +484,14 @@ export function TtsExampleCard({ providerId }) {
             <Row label="Voice ID">
               <div className="flex flex-col gap-1">
                 <div className="relative">
-                  <Input
+                  <input
                     value={voiceId}
                     onChange={(e) => {
                       setVoiceId(e.target.value);
                       setSelectedVoice(e.target.value);
                     }}
                     placeholder={providerId === "selfhosted-tts" || providerId === "ollama-local" ? "e.g. Zoey, Easton, Freya, or default" : "e.g. CwhRBWXzGAHq8TQ4Fs17"}
-                    variant="outline"
-                    className="w-full"
-                    inputClassName="pr-7 font-mono"
+                    className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary font-mono"
                   />
                   {voiceId && (
                     <button
@@ -504,31 +510,29 @@ export function TtsExampleCard({ providerId }) {
           {/* Google TTS: Language dropdown */}
           {config.hasLanguageDropdown && (
             <Row label="Language">
-              <Select
+              <select
                 value={selectedVoice}
                 onChange={(e) => {
                   const m = getModelsByProviderId(providerId).filter((m) => getModelKind(m) === "tts").find((m) => m.id === e.target.value);
                   setSelectedVoice(e.target.value);
                   setSelectedVoiceName(m?.name || e.target.value);
                 }}
-                options={getModelsByProviderId(providerId).filter((m) => getModelKind(m) === "tts").map((m) => (
-                  { value: m.id, label: m.name || m.id }
+                className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
+              >
+                {getModelsByProviderId(providerId).filter((m) => getModelKind(m) === "tts").map((m) => (
+                  <option key={m.id} value={m.id}>{m.name || m.id}</option>
                 ))}
-                variant="outline"
-                className="w-full"
-              />
+              </select>
             </Row>
           )}
 
           {/* Input */}
           <Row label="Input">
             <div className="relative">
-              <Input
+              <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                variant="outline"
-                className="w-full"
-                inputClassName="pr-7"
+                className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
               />
               {input && (
                 <button
@@ -546,15 +550,12 @@ export function TtsExampleCard({ providerId }) {
           {config.hasStyleInput && (
             <Row label={translate("Style")}>
               <div className="relative">
-                <Textarea
+                <textarea
                   value={style}
                   onChange={(e) => setStyle(e.target.value)}
                   placeholder={translate("e.g. a warm, gentle voice, speaking slowly with a British accent")}
                   rows={2}
-                  variant="outline"
-                  className="w-full"
-                  textareaClassName="pr-7"
-                  resize="none"
+                  className="w-full px-3 py-1.5 pr-7 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary resize-none"
                 />
                 {style && (
                   <button
@@ -571,13 +572,15 @@ export function TtsExampleCard({ providerId }) {
 
           {/* Output Format */}
           <Row label="Output Format">
-            <Select
+            <select
               value={responseFormat}
               onChange={(e) => setResponseFormat(e.target.value)}
-              options={formatOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
-              variant="outline"
-              className="w-full"
-            />
+              className="w-full px-3 py-1.5 text-sm border border-border rounded-lg bg-background focus:outline-none focus:border-primary"
+            >
+              {formatOptions.map((opt) => (
+                <option key={opt.value} value={opt.value}>{opt.label}</option>
+              ))}
+            </select>
           </Row>
 
           {/* Curl + Run */}
@@ -595,7 +598,7 @@ export function TtsExampleCard({ providerId }) {
                 <button
                   onClick={handleRun}
                   disabled={running || !input.trim() || !modelFull}
-                  className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="flex w-full sm:w-auto items-center justify-center gap-1.5 px-3 py-1 rounded-lg bg-[#e56a4a] text-white text-xs font-medium hover:bg-[#c24a2f] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <span className="material-symbols-outlined text-[14px]" style={running ? { animation: "spin 1s linear infinite" } : undefined}>
                     play_arrow
@@ -651,71 +654,54 @@ export function TtsExampleCard({ providerId }) {
         </div>
       </Card>
 
-      {/* Country Picker Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
-          style={{ backgroundColor: "rgba(0,0,0,0.6)", backdropFilter: "blur(2px)" }}
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="border border-border rounded-xl shadow-2xl w-full max-w-md mx-4 flex flex-col max-h-[80vh]"
-            style={{ backgroundColor: "var(--color-bg)", isolation: "isolate" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 rounded-t-xl">
-              <h3 className="text-sm font-semibold">Select Language</h3>
-              <button onClick={() => setModalOpen(false)} className="text-text-muted hover:text-primary transition-colors">
-                <span className="material-symbols-outlined text-[20px]">close</span>
-              </button>
-            </div>
-
-            {/* Search */}
-            <div className="px-4 py-2.5 border-b border-border shrink-0">
-              <Input
-                autoFocus
-                value={modalSearch}
-                onChange={(e) => setModalSearch(e.target.value)}
-                placeholder="Search language..."
-                variant="outline"
-                className="w-full"
-              />
-            </div>
-
-            {/* Language list */}
-            <div className="overflow-y-auto flex-1 p-2">
-              {modalError && <p className="text-xs text-red-500 px-2 py-1">{modalError}</p>}
-              {modalLoading ? (
-                <p className="text-xs text-text-muted px-2 py-3">Loading...</p>
-              ) : (
-                <div className="flex flex-col gap-0.5">
-                  {filteredLanguages.map((c) => (
-                    <button
-                      key={c.code}
-                      onClick={() => handlePickLanguage(c)}
-                      className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-left hover:bg-sidebar transition-colors ${
-                        selectedLang === c.code ? "bg-primary/10 text-primary" : ""
-                      }`}
-                    >
-                      <span className="text-sm">{c.name}</span>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-xs text-text-muted">{c.voices.length} voices</span>
-                        {selectedLang === c.code && (
-                          <span className="material-symbols-outlined text-[16px] text-primary">check</span>
-                        )}
-                      </div>
-                    </button>
-                  ))}
-                  {filteredLanguages.length === 0 && (
-                    <p className="text-xs text-text-muted px-2 py-3">No languages found.</p>
-                  )}
-                </div>
-              )}
-            </div>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        title="Select Language"
+        size="md"
+      >
+        <div className="flex flex-col gap-3">
+          <input
+            autoFocus
+            value={modalSearch}
+            onChange={(e) => setModalSearch(e.target.value)}
+            placeholder="Search language..."
+            aria-label="Search language"
+            className="w-full px-3 py-2 text-sm border border-border rounded-[12px] lg-inset focus:outline-none focus:border-primary"
+          />
+          <div className="max-h-[50vh] overflow-y-auto">
+            {modalError && <p role="alert" className="text-xs text-red-700 dark:text-red-400 px-2 py-1">{modalError}</p>}
+            {modalLoading ? (
+              <p className="text-xs text-text-muted px-2 py-3">Loading...</p>
+            ) : (
+              <div className="flex flex-col gap-0.5">
+                {filteredLanguages.map((c) => (
+                  <button
+                    key={c.code}
+                    type="button"
+                    aria-pressed={selectedLang === c.code}
+                    onClick={() => handlePickLanguage(c)}
+                    className={`flex items-center justify-between w-full px-3 py-2 rounded-[10px] text-left hover:bg-surface-2 transition-colors ${
+                      selectedLang === c.code ? "bg-primary/10 text-primary" : ""
+                    }`}
+                  >
+                    <span className="text-sm">{c.name}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-xs text-text-muted">{c.voices.length} voices</span>
+                      {selectedLang === c.code && (
+                        <span aria-hidden="true" className="material-symbols-outlined text-[16px] text-primary">check</span>
+                      )}
+                    </div>
+                  </button>
+                ))}
+                {filteredLanguages.length === 0 && (
+                  <p className="text-xs text-text-muted px-2 py-3">No languages found.</p>
+                )}
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </Modal>
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, Button, Input, ModelSelectModal, ManualConfigModal } from "@/shared/components";
+import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
 import Image from "next/image";
 import ProviderIcon from "@/shared/components/ProviderIcon";
 import BaseUrlSelect from "./BaseUrlSelect";
@@ -362,8 +362,8 @@ default_subagent_model = "${effectiveSubagentModel}"
               <div className="flex flex-col gap-2">
                 {/* Endpoint (selector) */}
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">Select Endpoint</span>
-                  <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
+                  <span className="text-xs font-medium text-text-muted sm:text-right">Select Endpoint</span>
+                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                   <BaseUrlSelect
                     value={customBaseUrl || getDisplayUrl()}
                     onChange={setCustomBaseUrl}
@@ -379,10 +379,10 @@ default_subagent_model = "${effectiveSubagentModel}"
                 {/* Current configured */}
                 {codexStatus?.config && (() => {
                   return currentBaseUrl ? (
-                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                      <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">Current</span>
-                      <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
-                      <span className="min-w-0 truncate rounded bg-surface/40 px-2 py-2 text-xs text-text-muted sm:py-1.5">
+                    <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
+                      <span className="text-xs font-medium text-text-muted sm:text-right">Current</span>
+                      <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
+                      <span className="flex h-9 min-w-0 items-center truncate rounded-full px-3 text-xs text-text-muted lg-inset">
                         {currentBaseUrl}
                       </span>
                     </div>
@@ -390,50 +390,49 @@ default_subagent_model = "${effectiveSubagentModel}"
                 })()}
 
                 {/* API Key */}
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                  <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">API Key</span>
-                  <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
+                  <span className="text-xs font-medium text-text-muted sm:text-right">API Key</span>
+                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                   <ApiKeySelect value={selectedApiKey} onChange={setSelectedApiKey} apiKeys={apiKeys} cloudEnabled={cloudEnabled} />
                 </div>
 
                 {/* Model */}
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                  <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">Model</span>
-                  <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
+                  <span className="text-xs font-medium text-text-muted sm:text-right">Model</span>
+                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                   <div className="relative w-full min-w-0">
-                    <Input size="sm" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="w-full min-w-0" inputClassName="pr-7" />
-                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors" title="Clear"><span className="material-symbols-outlined text-[14px]">close</span></button>}
+                    <input type="text" value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)} placeholder="provider/model-id" className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25" />
+                    {selectedModel && <button onClick={() => setSelectedModel("")} className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500" title="Clear"><span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span></button>}
                   </div>
-                  <button onClick={() => setModalOpen(true)} disabled={!activeProviders?.length} className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${activeProviders?.length ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select Model</button>
+                  <button onClick={() => setModalOpen(true)} disabled={!activeProviders?.length} className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${activeProviders?.length ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}>Select Model</button>
                 </div>
 
                 {/* Subagent Model */}
-                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr_auto] sm:items-center sm:gap-2">
-                  <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">Subagent Model</span>
-                  <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
+                <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
+                  <span className="text-xs font-medium text-text-muted sm:text-right">Subagent Model</span>
+                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                   <div className="relative w-full min-w-0">
-                    <Input
-                      size="sm"
+                    <input
+                      type="text"
                       value={subagentModel}
                       onChange={(e) => setSubagentModel(e.target.value)}
                       placeholder={selectedModel || "provider/model-id (defaults to main model)"}
-                      className="w-full min-w-0"
-                      inputClassName="pr-7"
+                      className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                     />
                     {subagentModel && (
                       <button
                         onClick={() => setSubagentModel("")}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
+                        className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
                         title="Clear (will use main model)"
                       >
-                        <span className="material-symbols-outlined text-[14px]">close</span>
+                        <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
                       </button>
                     )}
                   </div>
                   <button
                     onClick={() => setSubagentModalOpen(true)}
                     disabled={!activeProviders?.length}
-                    className={`w-full sm:w-auto rounded border px-2 py-2 text-xs transition-colors sm:py-1.5 whitespace-nowrap sm:shrink-0 ${activeProviders?.length ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}
+                    className={`h-9 w-full whitespace-nowrap rounded-full px-3 text-xs transition-colors sm:w-auto sm:shrink-0 ${activeProviders?.length ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer" : "opacity-50 cursor-not-allowed border-border"}`}
                   >
                     Select Model
                   </button>
@@ -448,13 +447,13 @@ default_subagent_model = "${effectiveSubagentModel}"
               )}
 
               <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
-                <Button variant="primary" size="sm" onClick={handleApplySettings} disabled={(!selectedApiKey && (cloudEnabled && apiKeys.length > 0)) || !selectedModel} loading={applying}>
+                <Button variant="primary" size="md" onClick={handleApplySettings} disabled={(!selectedApiKey && (cloudEnabled && apiKeys.length > 0)) || !selectedModel} loading={applying}>
                   <span className="material-symbols-outlined text-[14px] mr-1">save</span>Apply
                 </Button>
-                <Button variant="outline" size="sm" onClick={handleResetSettings} disabled={restoring} loading={restoring}>
+                <Button variant="secondary" size="md" onClick={handleResetSettings} disabled={restoring} loading={restoring}>
                   <span className="material-symbols-outlined text-[14px] mr-1">restore</span>Reset
                 </Button>
-                <Button variant="ghost" size="sm" onClick={() => setShowManualConfigModal(true)}>
+                <Button variant="ghost" size="md" onClick={() => setShowManualConfigModal(true)}>
                   <span className="material-symbols-outlined text-[14px] mr-1">content_copy</span>Manual Config
                 </Button>
               </div>
@@ -468,7 +467,7 @@ default_subagent_model = "${effectiveSubagentModel}"
                       Additional Models
                     </span>
                     {profiles.length > 0 && (
-                      <span className="px-1.5 py-0.2 bg-primary/10 text-primary text-[10px] font-medium rounded-full">
+                      <span className="px-1.5 py-0.2 bg-brand-500/10 text-primary text-[10px] font-medium rounded-full">
                         {profiles.length}
                       </span>
                     )}
@@ -478,18 +477,17 @@ default_subagent_model = "${effectiveSubagentModel}"
                 {/* Quick Add Model bar */}
                 <div className="flex flex-col gap-1.5 p-2.5 bg-surface/40 border border-border rounded-lg">
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_1fr_auto_auto] sm:items-center">
-                    <Input
-                      size="sm"
+                    <input
+                      type="text"
                       value={aliasInput}
                       onChange={(e) => setAliasInput(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
                       placeholder="Alias (e.g. claude)"
-                      className="w-full min-w-0"
-                      inputClassName="font-mono"
+                      className="h-9 w-full min-w-0 rounded-full px-3 font-mono text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                       onKeyDown={(e) => e.key === "Enter" && handleAddProfileWithAlias()}
                     />
                     <div className="relative w-full min-w-0">
-                      <Input
-                        size="sm"
+                      <input
+                        type="text"
                         value={modelInput}
                         onChange={(e) => {
                           const val = e.target.value;
@@ -498,26 +496,25 @@ default_subagent_model = "${effectiveSubagentModel}"
                           setAliasInput(deriveProfileNameFromModel(provider, profiles.map((p) => p.name)));
                         }}
                         placeholder="provider/model-id"
-                        className="w-full min-w-0"
-                        inputClassName="pr-7"
+                        className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
                         onKeyDown={(e) => e.key === "Enter" && handleAddProfileWithAlias()}
                       />
                       {modelInput && (
                         <button
                           onClick={() => setModelInput("")}
-                          className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 text-text-muted hover:text-red-500 rounded transition-colors"
+                          className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
                           title="Clear"
                         >
-                          <span className="material-symbols-outlined text-[14px]">close</span>
+                          <span className="material-symbols-outlined" style={{ fontSize: "14px" }}>close</span>
                         </button>
                       )}
                     </div>
                     <button
                       onClick={() => setProfileModalOpen(true)}
                       disabled={!activeProviders?.length}
-                      className={`w-full sm:w-auto rounded border px-2.5 py-1.5 text-xs transition-colors whitespace-nowrap sm:shrink-0 ${
+                      className={`w-full sm:w-auto h-9 rounded-full px-3 text-xs transition-colors whitespace-nowrap sm:shrink-0 ${
                         activeProviders?.length
-                          ? "bg-surface border-border text-text-main hover:border-primary cursor-pointer"
+                          ? "lg-inset text-text-main hover:border-brand-500 cursor-pointer"
                           : "opacity-50 cursor-not-allowed border-border"
                       }`}
                     >
@@ -525,11 +522,11 @@ default_subagent_model = "${effectiveSubagentModel}"
                     </button>
                     <Button
                       variant="primary"
-                      size="sm"
+                      size="md"
                       onClick={handleAddProfileWithAlias}
                       disabled={!aliasInput.trim() || !modelInput.trim() || creatingProfile}
                       loading={creatingProfile}
-                      className="!h-7.5 whitespace-nowrap"
+                      className="whitespace-nowrap"
                     >
                       <span className="material-symbols-outlined text-[15px] mr-1">add</span>
                       Add
@@ -576,7 +573,7 @@ default_subagent_model = "${effectiveSubagentModel}"
                               className={`flex items-center gap-1 px-2 py-1 rounded text-[11px] font-mono border transition-all ${
                                 isCopied
                                   ? "bg-green-500/10 border-green-500/30 text-green-600 dark:text-green-400"
-                                  : "bg-surface border-border text-text-muted hover:text-text-main hover:border-primary/50 cursor-pointer"
+                                  : "bg-surface border-border text-text-muted hover:text-text-main hover:border-brand-500/50 cursor-pointer"
                               }`}
                               title="Click to copy command"
                             >
@@ -588,9 +585,11 @@ default_subagent_model = "${effectiveSubagentModel}"
                             </button>
 
                             <button
+                              type="button"
+                              aria-label={`Delete profile ${p.name}`}
                               onClick={() => handleDeleteProfile(p.name)}
                               disabled={deletingProfile === p.name}
-                              className="p-1 text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity rounded"
+                              className="p-1 text-text-muted hover:text-red-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity rounded"
                               title="Delete model"
                             >
                               <span className="material-symbols-outlined text-[15px]">close</span>

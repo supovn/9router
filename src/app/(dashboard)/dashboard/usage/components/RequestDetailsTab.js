@@ -5,8 +5,6 @@ import Card from "@/shared/components/Card";
 import Button from "@/shared/components/Button";
 import Drawer from "@/shared/components/Drawer";
 import Pagination from "@/shared/components/Pagination";
-import Select from "@/shared/components/Select";
-import Input from "@/shared/components/Input";
 import { cn } from "@/shared/utils/cn";
 import { AI_PROVIDERS, getProviderByAlias } from "@/shared/constants/providers";
 import { getInputTokens, getOutputTokens, getCachedTokens, getCacheCreationTokens } from "./tokenDisplay";
@@ -171,40 +169,50 @@ export default function RequestDetailsTab() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="provider-filter" className="text-sm font-medium text-text-main">Provider</label>
-            <Select
+            <select
               id="provider-filter"
-              variant="outline"
-              className="w-full min-w-0"
-              options={[
-                { value: "", label: "All Providers" },
-                ...providers.map((provider) => ({ value: provider.id, label: provider.name })),
-              ]}
               value={filters.provider}
               onChange={(e) => setFilters({ ...filters, provider: e.target.value })}
-            />
+              className={cn(
+                "h-9 px-3 rounded-full lg-inset",
+                "text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary/30",
+                "w-full min-w-0 cursor-pointer"
+              )}
+            >
+              <option value="">All Providers</option>
+              {providers.map((provider) => (
+                <option key={provider.id} value={provider.id}>
+                  {provider.name}
+                </option>
+              ))}
+            </select>
           </div>
           
           <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="start-date-filter" className="text-sm font-medium text-text-main">Start Date</label>
-            <Input
+            <input
               id="start-date-filter"
               type="datetime-local"
-              variant="outline"
-              className="w-full min-w-0"
               value={filters.startDate}
               onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
+              className={cn(
+                "h-9 px-3 rounded-full lg-inset",
+                "w-full min-w-0 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary/30"
+              )}
             />
           </div>
 
           <div className="flex min-w-0 flex-col gap-2">
             <label htmlFor="end-date-filter" className="text-sm font-medium text-text-main">End Date</label>
-            <Input
+            <input
               id="end-date-filter"
               type="datetime-local"
-              variant="outline"
-              className="w-full min-w-0"
               value={filters.endDate}
               onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
+              className={cn(
+                "h-9 px-3 rounded-full lg-inset",
+                "w-full min-w-0 text-sm text-text-main focus:outline-none focus:ring-2 focus:ring-primary/30"
+              )}
             />
           </div>
           
@@ -241,7 +249,7 @@ export default function RequestDetailsTab() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="p-8 text-center text-text-muted">
+                  <td colSpan="9" className="p-8 text-center text-text-muted">
                     <div className="flex items-center justify-center gap-2">
                       <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
                       Loading...
@@ -250,7 +258,7 @@ export default function RequestDetailsTab() {
                 </tr>
               ) : details.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="p-8 text-center text-text-muted">
+                  <td colSpan="9" className="p-8 text-center text-text-muted">
                     No request details found
                   </td>
                 </tr>

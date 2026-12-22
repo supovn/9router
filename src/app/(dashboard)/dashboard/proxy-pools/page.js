@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
-import { Badge, Button, Card, CardSkeleton, Input, Modal, Toggle, ConfirmModal, Select } from "@/shared/components";
-import Textarea from "@/shared/components/Textarea";
+import { Badge, Button, Card, CardSkeleton, Input, Modal, Toggle, ConfirmModal } from "@/shared/components";
 import { useNotificationStore } from "@/store/notificationStore";
 import { filterProxyPools, getVisibleProxyPoolSelection, updateProxyPoolSelection } from "@/shared/utils/proxyPoolSelection";
 
@@ -642,6 +641,9 @@ export default function ProxyPoolsPage() {
               size="sm"
               variant="secondary"
               icon="rocket_launch"
+              aria-expanded={showRelayMenu}
+              aria-haspopup="menu"
+              aria-controls="relay-menu"
               onClick={() => setShowRelayMenu(!showRelayMenu)}
             >
               Deploy Relay
@@ -651,8 +653,10 @@ export default function ProxyPoolsPage() {
             </Button>
 
             {showRelayMenu && (
-              <div className="absolute left-0 top-full z-50 mt-1 w-48 rounded-xl border border-black/10 bg-white p-1 shadow-xl dark:border-white/10 dark:bg-zinc-900 sm:left-auto sm:right-0">
+              <div id="relay-menu" role="menu" aria-label="Deploy relay" className="absolute left-0 top-full z-50 mt-1 w-48 rounded-[16px] lg-menu p-1.5 sm:left-auto sm:right-0">
                 <button
+                  type="button"
+                  role="menuitem"
                   onClick={() => {
                     openCloudflareModal();
                     setShowRelayMenu(false);
@@ -705,21 +709,20 @@ export default function ProxyPoolsPage() {
 
       <Card>
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-2 text-xs text-text-muted">
-            <span aria-hidden="true">Status</span>
-            <Select
-              size="sm"
-              options={[
-                { value: "all", label: "All" },
-                { value: "enabled", label: "Enabled" },
-                { value: "disabled", label: "Disabled" },
-              ]}
+          <label className="flex items-center gap-2 text-xs text-text-muted">
+            Status
+            <select
+              id="proxy-pool-status-filter"
               value={statusFilter}
               disabled={bulkBusy || healthChecking}
               onChange={(event) => { setStatusFilter(event.target.value); clearSelection(); }}
-              aria-label="Status"
-            />
-          </div>
+              className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm text-text-main"
+            >
+              <option value="all">All</option>
+              <option value="enabled">Enabled</option>
+              <option value="disabled">Disabled</option>
+            </select>
+          </label>
           {visiblePools.length > 0 && (
             <label className="flex items-center gap-1.5 text-xs text-text-muted cursor-pointer">
               <input
@@ -738,7 +741,7 @@ export default function ProxyPoolsPage() {
         </div>
 
         {(selectedIds.length > 0 || healthChecking) && (
-          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
+          <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-brand-500/30 bg-brand-500/5 px-3 py-2">
             <span className="material-symbols-outlined text-[18px] text-primary">checklist</span>
             <span className="text-xs font-medium text-primary">
               {selectedIds.length > 0 ? `${selectedIds.length} selected` : "Visible pools"}
@@ -878,16 +881,19 @@ export default function ProxyPoolsPage() {
         onClose={closeBatchImportModal}
       >
         <div className="flex flex-col gap-4">
-          <Textarea
-            label="Paste Proxy List (One per line)"
-            hint="Supported formats: protocol://user:pass@host:port, host:port:user:pass"
-            variant="outline"
-            className="w-full"
-            textareaClassName="min-h-[180px]"
-            value={batchImportText}
-            onChange={(e) => setBatchImportText(e.target.value)}
-            placeholder={"http://user:pass@127.0.0.1:7897\n127.0.0.1:7897:user:pass"}
-          />
+          <div>
+            <label htmlFor="batch-proxy-text" className="text-sm font-medium text-text-main mb-1 block">Paste Proxy List (One per line)</label>
+            <textarea
+              id="batch-proxy-text"
+              value={batchImportText}
+              onChange={(e) => setBatchImportText(e.target.value)}
+              placeholder={"http://user:pass@127.0.0.1:7897\n127.0.0.1:7897:user:pass"}
+              className="w-full min-h-[180px] py-2.5 px-3.5 text-sm text-text-main lg-inset rounded-[14px] focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-primary/50 transition-all"
+            />
+            <p className="text-xs text-text-muted mt-1">
+              Supported formats: protocol://user:pass@host:port, host:port:user:pass
+            </p>
+          </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button fullWidth onClick={handleBatchImport} disabled={!batchImportText.trim() || importing}>

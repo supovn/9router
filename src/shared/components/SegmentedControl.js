@@ -1,41 +1,41 @@
 "use client";
 
 import { cn } from "@/shared/utils/cn";
-import { CONTROL_HEIGHTS } from "./formStyles";
 
 export default function SegmentedControl({
   options = [],
   value,
   onChange,
   size = "md",
+  ariaLabel = "View",
   className,
 }) {
-  // Outer height matches Input/Select/Button of the same size (see formStyles)
   const sizes = {
-    sm: { track: `${CONTROL_HEIGHTS.sm} p-0.5 rounded-lg`, item: "h-7 px-3 text-xs rounded-md" },
-    md: { track: `${CONTROL_HEIGHTS.md} p-1 rounded-[10px]`, item: "h-7 px-4 text-sm rounded-[8px]" },
-    lg: { track: `${CONTROL_HEIGHTS.lg} p-1 rounded-[10px]`, item: "h-9 px-4 text-sm rounded-[8px]" },
+    sm: "h-7 text-xs",
+    md: "h-9 text-sm",
+    lg: "h-11 text-base",
   };
-  const sizeStyles = sizes[size] || sizes.md;
 
   return (
     <div
+      role="group"
+      aria-label={ariaLabel}
       className={cn(
-        "inline-flex items-center overflow-x-auto",
-        "bg-surface-2",
-        sizeStyles.track,
+        "inline-flex items-center p-1 rounded-full overflow-x-auto lg-inset",
         className
       )}
     >
       {options.map((option) => (
         <button
           key={option.value}
+          type="button"
           onClick={() => onChange(option.value)}
+          aria-pressed={value === option.value}
           className={cn(
-            "shrink-0 inline-flex items-center font-medium transition-all",
-            sizeStyles.item,
+            "lg-btn shrink-0 px-4 rounded-full font-medium transition-all duration-300 [transition-timing-function:var(--lg-ease-spring)]",
+            sizes[size],
             value === option.value
-              ? "bg-surface text-text-main shadow-sm"
+              ? "lg-segment-active bg-white/90 text-text-main dark:bg-white/12"
               : "text-text-muted hover:text-text-main"
           )}
         >

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Select from "@/shared/components/Select";
 
 const STORAGE_KEY = "9router.cliToolEndpointPresets";
 
@@ -93,24 +92,23 @@ export default function EndpointPresetControl({
     <div className="flex items-center gap-2">
       <span className="w-32 shrink-0 text-sm font-semibold text-text-main text-right">Preset</span>
       <span className="material-symbols-outlined text-text-muted text-[14px]">arrow_forward</span>
-      <Select
-        size="sm"
+      <select
         value={selectedName}
         onChange={(event) => handleSelect(event.target.value)}
-        options={[
-          { value: "", label: "Manual / current endpoint" },
-          ...presets.map((preset) => ({
-            value: preset.name,
-            label: `${preset.name} - ${preset.baseUrl} (${maskApiKey(preset.apiKey)})`,
-          })),
-        ]}
-        className="flex-1 min-w-0"
-      />
+        className="h-9 min-w-0 flex-1 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+      >
+        <option value="">Manual / current endpoint</option>
+        {presets.map((preset) => (
+          <option key={preset.name} value={preset.name}>
+            {preset.name} - {preset.baseUrl} ({maskApiKey(preset.apiKey)})
+          </option>
+        ))}
+      </select>
       <button
         type="button"
         onClick={handleSave}
         disabled={!baseUrl || !apiKey}
-        className="px-2 py-1.5 rounded border text-xs bg-surface border-border text-text-main hover:border-primary disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+        className="h-9 rounded-full px-3 border text-xs lg-inset text-text-main hover:border-brand-500 disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
         title="Save current Base URL and API key as a browser-local preset"
       >
         Save
