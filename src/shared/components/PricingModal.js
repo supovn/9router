@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { getDefaultPricing, formatCost } from "open-sse/providers/pricing.js";
-import { useDialogBehavior } from "./Modal";
+import Input from "./Input";
 
 export default function PricingModal({ isOpen, onClose, onSave }) {
   const [pricingData, setPricingData] = useState({});
@@ -105,7 +105,7 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
         aria-modal="true"
         aria-label="Pricing Configuration"
         tabIndex={-1}
-        className="relative lg-glass-strong rounded-[28px] lg-materialize max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col"
+        className="relative bg-surface border border-border rounded-[14px] lg-materialize max-w-6xl w-full max-h-[90vh] overflow-hidden flex flex-col"
       >
         {/* Header */}
         <div className="p-4 border-b border-border flex items-center justify-between">
@@ -161,14 +161,16 @@ export default function PricingModal({ isOpen, onClose, onSave }) {
                               <td className="px-3 py-2 font-medium">{model}</td>
                               {pricingFields.map(field => (
                                 <td key={field} className="px-3 py-2">
-                                  <input
+                                  <Input
                                     type="number"
+                                    size="sm"
+                                    className="w-20"
+                                    inputClassName="text-right"
                                     step="0.01"
                                     min="0"
                                     aria-label={`${model} ${field} rate`}
                                     value={pricingData[provider][model][field] || 0}
                                     onChange={(e) => handlePricingChange(provider, model, field, e.target.value)}
-                                    className="w-20 px-2 py-1 text-right bg-surface border border-border rounded focus:outline-none focus:border-primary"
                                   />
                                 </td>
                               ))}

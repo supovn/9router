@@ -143,7 +143,7 @@ export default function LanguageSwitcher({ className = "", isOpen: controlledOpe
             aria-modal="true"
             aria-label="Select Language"
             tabIndex={-1}
-            className="relative w-full lg-glass-strong rounded-[28px] lg-materialize max-w-2xl flex flex-col max-h-[80vh]"
+            className="relative w-full bg-surface border border-border rounded-[14px] lg-materialize max-w-2xl flex flex-col max-h-[80vh]"
           >
             {/* Modal header */}
             <div className="flex items-center justify-between p-3 border-b border-border">

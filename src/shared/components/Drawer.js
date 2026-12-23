@@ -42,7 +42,7 @@ export default function Drawer({
         aria-label={title || "Panel"}
         tabIndex={-1}
         className={cn(
-          "absolute right-0 top-0 h-full lg-glass-strong flex flex-col",
+          "absolute right-0 top-0 h-full bg-surface border-l border-border flex flex-col",
           "max-w-full slide-in-right",
           "border-l border-border",
           "rounded-l-[28px] overflow-hidden",

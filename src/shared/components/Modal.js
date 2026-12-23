@@ -120,8 +120,8 @@ export default function Modal({
         aria-label={title || "Dialog"}
         tabIndex={-1}
         className={cn(
-          "relative w-full lg-glass-strong",
-          "rounded-[28px]",
+          "relative w-full bg-surface border border-border",
+          "rounded-[14px]",
           "lg-materialize",
           sizes[size],
           className

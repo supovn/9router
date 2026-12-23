@@ -61,7 +61,7 @@ export default function ChangelogModal({ isOpen, onClose }) {
         aria-modal="true"
         aria-label="Change Log"
         tabIndex={-1}
-        className="relative w-full lg-glass-strong rounded-[28px] lg-materialize max-w-3xl flex flex-col max-h-[85vh]"
+        className="relative w-full bg-surface border border-border rounded-[14px] lg-materialize max-w-3xl flex flex-col max-h-[85vh]"
       >
         {/* Header */}
         <div className="flex items-center justify-between p-3 border-b border-border">

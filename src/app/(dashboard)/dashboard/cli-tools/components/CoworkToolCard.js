@@ -578,12 +578,14 @@ export default function CoworkToolCard({
       >
         <div className="flex flex-col gap-4">
           <Input
+            size="sm"
             label="Name"
             placeholder="my-mcp"
             value={addMcpForm.name}
             onChange={(e) => setAddMcpForm((f) => ({ ...f, name: e.target.value.replace(/\s+/g, "-").toLowerCase() }))}
           />
           <Input
+            size="sm"
             label="SSE URL"
             placeholder="https://your-mcp-server.com/sse"
             value={addMcpForm.url}

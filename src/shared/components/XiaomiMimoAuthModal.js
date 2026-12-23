@@ -345,7 +345,7 @@ export default function XiaomiMimoAuthModal({ isOpen, onSuccess, onClose }) {
         {/* Cluster selection sub-modal */}
         {showClusterModal && (
           <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 lg-scrim fade-in">
-            <div role="dialog" aria-modal="true" aria-label="Select account cluster" tabIndex={-1} className="relative w-full max-w-sm lg-glass-strong rounded-[28px] p-5 flex flex-col gap-3.5 lg-materialize">
+            <div role="dialog" aria-modal="true" aria-label="Select account cluster" tabIndex={-1} className="relative w-full max-w-sm bg-surface border border-border rounded-[14px] p-5 flex flex-col gap-3.5 lg-materialize">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-primary text-lg">public</span>

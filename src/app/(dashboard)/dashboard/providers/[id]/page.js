@@ -1627,14 +1627,16 @@ export default function ProviderDetailPage() {
                 />
                 {providerStrategy === "round-robin" && (
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[11px] text-text-muted">Sticky:</span>
-                    <input
+                    <span className="text-xs text-text-muted">Sticky:</span>
+                    <Input
                       type="number"
                       min={1}
                       value={providerStickyLimit}
                       onChange={(e) => handleStickyLimitChange(e.target.value)}
                       placeholder="1"
-                      className="h-8 w-14 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:border-brand-500/40"
+                      size="sm"
+                      variant="outline"
+                      className="w-14"
                     />
                   </div>
                 )}
@@ -1825,24 +1827,16 @@ export default function ProviderDetailPage() {
               {"Available Models"}
             </h2>
             {providerThinkingLevels && (
-              <div className="relative">
-                <select
-                  value={thinkingMode}
-                  onChange={(e) => handleThinkingModeChange(e.target.value)}
-                  title="Appends (level) suffix to copied model names"
-                  className="h-9 cursor-pointer appearance-none rounded-[14px] lg-inset pl-3 pr-8 text-sm text-text-main focus:outline-none"
-                >
-                  {providerThinkingLevels.map((opt) => (
-                    <option key={opt} value={opt}>{`Thinking: ${opt.charAt(0).toUpperCase() + opt.slice(1)}`}</option>
-                  ))}
-                </select>
-                <span
-                  aria-hidden="true"
-                  className="material-symbols-outlined pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-text-muted"
-                >
-                  expand_more
-                </span>
-              </div>
+              <Select
+                size="sm"
+                options={providerThinkingLevels.map((opt) => ({
+                  value: opt,
+                  label: `Thinking: ${opt.charAt(0).toUpperCase() + opt.slice(1)}`,
+                }))}
+                value={thinkingMode}
+                onChange={(e) => handleThinkingModeChange(e.target.value)}
+                title="Appends (level) suffix to copied model names"
+              />
             )}
           </div>
           {!isCompatible && (() => {

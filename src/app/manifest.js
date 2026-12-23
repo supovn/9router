@@ -1,6 +1,6 @@
 export default function manifest() {
   return {
-    name: "AI.ONE - AI Infrastructure Management",
+    name: "AI.ONE",
     short_name: "AI.ONE",
     description:
       "One endpoint for all your AI providers. Manage keys, monitor usage, and scale effortlessly.",

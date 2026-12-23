@@ -8,7 +8,8 @@ import ProviderIcon from "@/shared/components/ProviderIcon";
 import HeaderMenu from "@/shared/components/HeaderMenu";
 import HeaderLanguage from "@/shared/components/HeaderLanguage";
 import ThemeToggle from "@/shared/components/ThemeToggle";
-import DonateModal from "@/shared/components/DonateModal";
+import Input from "@/shared/components/Input";
+import Select from "@/shared/components/Select";
 import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
 import { MEDIA_PROVIDER_KINDS, AI_PROVIDERS, OAUTH_PROVIDERS, APIKEY_PROVIDERS } from "@/shared/constants/providers";
@@ -19,7 +20,9 @@ const getPageInfo = (pathname) => {
   if (!pathname) return { title: "", description: "", breadcrumbs: [] };
 
   // Media provider detail: /dashboard/media-providers/[kind]/[id]
-  const mediaDetailMatch = pathname.match(/\/media-providers\/([^/]+)\/([^/]+)$/);
+  const mediaDetailMatch = pathname.match(
+    /\/media-providers\/([^/]+)\/([^/]+)$/,
+  );
   if (mediaDetailMatch) {
     const kindId = mediaDetailMatch[1];
     const providerId = mediaDetailMatch[2];
@@ -29,9 +32,18 @@ const getPageInfo = (pathname) => {
       title: provider?.name || providerId,
       description: "",
       breadcrumbs: [
-        { label: "Media Providers", href: `/dashboard/media-providers/${kindId}` },
-        { label: kindConfig?.label || kindId, href: `/dashboard/media-providers/${kindId}` },
-        { label: provider?.name || providerId, image: getProviderIconSrc(providerId) },
+        {
+          label: "Media Providers",
+          href: `/dashboard/media-providers/${kindId}`,
+        },
+        {
+          label: kindConfig?.label || kindId,
+          href: `/dashboard/media-providers/${kindId}`,
+        },
+        {
+          label: provider?.name || providerId,
+          image: getProviderIconSrc(providerId),
+        },
       ],
     };
   }
@@ -137,7 +149,8 @@ const getPageInfo = (pathname) => {
   if (pathname.includes("/skills"))
     return {
       title: "Agent Skills",
-      description: "Copy a link and paste to your AI to use 9Router — no install needed",
+      description:
+        "Copy a link and paste to your AI to use 9Router — no install needed",
       icon: "extension",
       breadcrumbs: [],
     };
@@ -190,7 +203,6 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
   const pathname = usePathname();
   const [displayName, setDisplayName] = useState("");
   const [loginMethod, setLoginMethod] = useState("");
-  const [donateOpen, setDonateOpen] = useState(false);
 
   // Memoize page info to prevent unnecessary recalculations
   const pageInfo = useMemo(() => getPageInfo(pathname), [pathname]);
@@ -205,7 +217,14 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) {
-          setDisplayName(data?.displayName || data?.samlName || data?.samlEmail || data?.oidcName || data?.oidcEmail || "");
+          setDisplayName(
+            data?.displayName ||
+            data?.samlName ||
+            data?.samlEmail ||
+            data?.oidcName ||
+            data?.oidcEmail ||
+            "",
+          );
           setLoginMethod(data?.loginMethod || "");
         }
       } catch {
@@ -234,7 +253,7 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
   };
 
   return (
-    <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-6 py-2 z-20">
+    <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-6 py-2 z-20 border-b border-border-subtle">
       {/* Mobile menu button */}
       <div className="flex items-center gap-3 lg:hidden shrink-0">
         {showMenuButton && (
@@ -256,9 +275,10 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
             {breadcrumbs.map((crumb, index) => (
               <div
                 key={`${crumb.label}-${crumb.href || "current"}`}
-                className={`items-center gap-1.5 sm:gap-2 min-w-0 ${
-                  index < breadcrumbs.length - 1 ? "hidden sm:flex shrink-0" : "flex flex-1"
-                }`}
+                className={`items-center gap-1.5 sm:gap-2 min-w-0 ${index < breadcrumbs.length - 1
+                    ? "hidden sm:flex shrink-0"
+                    : "flex flex-1"
+                  }`}
               >
                 {index > 0 && (
                   <span className="material-symbols-outlined text-text-muted text-base hidden sm:inline">
@@ -328,22 +348,10 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
         )}
         <HeaderFilter />
         <HeaderSearch />
-        <button
-          type="button"
-          onClick={() => setDonateOpen(true)}
-          className="hidden sm:flex h-9 items-center gap-1.5 px-3.5 rounded-full lg-inset text-sm font-medium text-text-muted transition-colors hover:text-text-main"
-          aria-label="Donate"
-        >
-          <span aria-hidden="true" className="material-symbols-outlined text-brand-500" style={{ fontSize: "18px" }}>volunteer_activism</span>
-          <span className="hidden sm:inline">Donate</span>
-        </button>
-        <div className="flex h-9 items-center gap-0.5 rounded-full lg-inset p-0.5">
-          <ThemeToggle />
-          <HeaderLanguage />
-          <HeaderMenu onLogout={handleLogout} />
-        </div>
+        <ThemeToggle />
+        <HeaderLanguage />
+        <HeaderMenu onLogout={handleLogout} />
       </div>
-      <DonateModal isOpen={donateOpen} onClose={() => setDonateOpen(false)} />
     </header>
   );
 }
@@ -358,18 +366,14 @@ function HeaderFilter() {
 
   return (
     <div className="relative w-[120px] sm:w-[140px]">
-      <select
+      <Select
+        size="sm"
         value={value}
         onChange={(e) => setValue(e.target.value)}
+        options={options}
         aria-label="Filter"
-        className="w-full h-9 pl-3 rounded-full lg-inset appearance-none text-sm text-text-main cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 transition-all"
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        className="w-full"
+      />
     </div>
   );
 }
@@ -384,16 +388,16 @@ function HeaderSearch() {
 
   return (
     <div className="relative w-[160px] sm:w-[220px]">
-      <span className="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" style={{ fontSize: "18px" }}>
-        search
-      </span>
-      <input
+      <Input
         type="text"
+        size="sm"
+        icon="search"
+        className="w-full"
+        inputClassName="pr-7"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder || "Search"}
-        className="w-full h-9 pl-8 pr-8 rounded-full lg-inset text-sm text-text-main placeholder:text-text-muted/70 focus:outline-none focus:ring-2 focus:ring-brand-500/25 focus:border-brand-500/40 transition-all"
       />
       {query && (
         <button

@@ -34,6 +34,8 @@ function getToastStyle(type) {
 export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  // Pages that own the whole content area (no padding / max-width)
+  const isFullPage = pathname === "/dashboard/basic-chat" || pathname === "/dashboard/console-log";
   const notifications = useNotificationStore((state) => state.notifications);
   const removeNotification = useNotificationStore((state) => state.removeNotification);
 
@@ -91,24 +93,23 @@ export default function DashboardLayout({ children }) {
       )}
 
       {/* Sidebar - Desktop */}
-      <div className="hidden lg:flex p-3 pr-0">
+      <div className="hidden lg:flex">
         <Sidebar />
       </div>
 
       {/* Sidebar - Mobile */}
       <div
-        className={`lg-mobile-sidebar fixed inset-y-0 left-0 z-50 p-3 transform lg:hidden transition-transform duration-500 [transition-timing-function:var(--lg-ease-spring)] ${
-          sidebarOpen ? "translate-x-0" : "-translate-x-[110%]"
-        }`}
+        className={`lg-mobile-sidebar fixed inset-y-0 left-0 z-50 p-3 transform lg:hidden transition-transform duration-500 [transition-timing-function:var(--lg-ease-spring)] ${sidebarOpen ? "translate-x-0" : "-translate-x-[110%]"
+          }`}
       >
         <Sidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
       {/* Main content */}
-      <main className="flex flex-col flex-1 h-full min-w-0 relative transition-colors duration-300 isolate p-3">
-        <Header onMenuClick={() => setSidebarOpen(true)} />
-        <div className={`lg-scroll-region flex-1 overflow-y-auto custom-scrollbar ${pathname === "/dashboard/basic-chat" ? "" : "px-2 pb-8 pt-4 lg:px-4 lg:pt-5"} ${pathname === "/dashboard/basic-chat" ? "flex flex-col overflow-hidden" : ""}`}>
-          <div className={`${pathname === "/dashboard/basic-chat" ? "flex-1 w-full h-full flex flex-col" : "max-w-7xl mx-auto"}`}>{children}</div>
+      <main className="flex flex-col flex-1 h-full min-w-0 relative bg-bg transition-colors duration-300 isolate">
+        <Header key={pathname} onMenuClick={() => setSidebarOpen(true)} />
+        <div className={`no-shadow flex-1 overflow-y-auto custom-scrollbar ${isFullPage ? "flex flex-col overflow-hidden" : "p-6 lg:p-10"}`}>
+          <div className={isFullPage ? "flex-1 w-full h-full flex flex-col min-h-0" : "max-w-7xl mx-auto"}>{children}</div>
         </div>
       </main>
     </div>

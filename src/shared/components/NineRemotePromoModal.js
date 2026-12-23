@@ -34,7 +34,7 @@ export default function NineRemotePromoModal({ isOpen, onClose }) {
         aria-modal="true"
         aria-label="9Remote"
         tabIndex={-1}
-        className="relative w-full max-w-sm rounded-[28px] overflow-hidden lg-glass-strong lg-materialize flex flex-col"
+        className="relative w-full max-w-sm rounded-[14px] overflow-hidden bg-surface border border-border lg-materialize flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3 border-b border-border-subtle">

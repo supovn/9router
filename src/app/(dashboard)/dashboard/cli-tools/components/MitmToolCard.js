@@ -199,14 +199,15 @@ export default function MitmToolCard({
                     <span className="text-xs font-medium text-text-muted sm:text-right">{model.name}</span>
                     <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                     <div className="relative w-full min-w-0">
-                      <input
-                        type="text"
+                      <Input
+                        size="sm"
                         value={modelMappings[model.alias] || ""}
                         onChange={(e) => handleModelMappingChange(model.alias, e.target.value)}
                         onBlur={(e) => handleMappingBlur(model.alias, e.target.value)}
                         placeholder="provider/model-id"
                         disabled={!dnsActive}
-                        className={`h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25 ${!dnsActive ? "opacity-50 cursor-not-allowed" : ""}`}
+                        className="w-full min-w-0"
+                        inputClassName="pr-7"
                       />
                       {modelMappings[model.alias] && (
                         <button

@@ -27,6 +27,7 @@ import { useNotificationStore } from "@/store/notificationStore";
 import { useHeaderSearchStore } from "@/store/headerSearchStore";
 import { useHeaderFilterStore } from "@/store/headerFilterStore";
 import AddCompatibleModal from "./components/AddCompatibleModal";
+import ModelAvailabilityBadge from "./components/ModelAvailabilityBadge";
 import { STATUS_FILTER_OPTIONS, matchesStatusFilter, sortProviderCards } from "./utils";
 
 function getStatusDisplay(connected, error, errorCode) {
@@ -391,22 +392,25 @@ export default function ProvidersPage() {
       {oauthEntries.length > 0 && (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+          <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2 leading-tight">
             OAuth Providers
           </h2>
-          <Button
-            size="sm"
-            variant="secondary"
-            icon="play_arrow"
-            loading={testingMode === "oauth"}
-            onClick={() => handleBatchTest("oauth")}
-            disabled={!!testingMode}
-            className="w-full sm:w-auto"
-            title="Test all OAuth connections"
-            aria-label="Test all OAuth connections"
-          >
-            {testingMode === "oauth" ? "Testing..." : "Test All"}
-          </Button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <ModelAvailabilityBadge />
+            <Button
+              size="sm"
+              variant="secondary"
+              icon="play_arrow"
+              loading={testingMode === "oauth"}
+              onClick={() => handleBatchTest("oauth")}
+              disabled={!!testingMode}
+              className="w-full sm:w-auto"
+              title="Test all OAuth connections"
+              aria-label="Test all OAuth connections"
+            >
+              {testingMode === "oauth" ? "Testing..." : "Test All"}
+            </Button>
+          </div>
         </div>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {oauthEntries.map(({ key, info, stats, authTypes }) => (
@@ -427,7 +431,7 @@ export default function ProvidersPage() {
       {freeEntries.length > 0 && (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+          <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2 leading-tight">
             Free Tier Providers
           </h2>
           <Button
@@ -467,7 +471,7 @@ export default function ProvidersPage() {
       {visibleApikeyEntries.length > 0 && (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+          <h2 className="text-base sm:text-lg font-semibold flex items-center gap-2 leading-tight">
             API Key Providers{" "}
           </h2>
           <Button
@@ -583,7 +587,7 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle }) {
               />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-semibold">{provider.name}</h3>
+              <h3 className="truncate text-sm font-semibold">{provider.name}</h3>
               <div className="flex min-w-0 items-center gap-1.5 text-xs flex-wrap">
                 {allDisabled ? (
                   <Badge variant="default" size="sm">
@@ -704,7 +708,7 @@ function ApiKeyProviderCard({
               />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-semibold">{provider.name}</h3>
+              <h3 className="truncate text-sm font-semibold">{provider.name}</h3>
               <div className="flex min-w-0 items-center gap-1.5 text-xs flex-wrap">
                 {allDisabled ? (
                   <Badge variant="default" size="sm">

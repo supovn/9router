@@ -10,7 +10,7 @@ export default function Card({
   action,
   padding = "md",
   hover = false,
-  elev = false,
+  elev: _elev = false, // kept for API compat; flat style has no elevation
   className,
   ...props
 }) {
@@ -25,9 +25,8 @@ export default function Card({
   return (
     <div
       className={cn(
-        "lg-surface rounded-[18px]",
-        elev && "lg-elevated",
-        hover && "lg-interactive cursor-pointer",
+        "bg-surface border border-border rounded-[14px]",
+        hover && "hover:border-brand-500/40 transition-colors cursor-pointer",
         paddings[padding],
         className
       )}
@@ -37,7 +36,7 @@ export default function Card({
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             {icon && (
-              <div className="p-2 rounded-full lg-inset text-text-muted">
+              <div className="p-2 rounded-[10px] bg-bg text-text-muted">
                 <span className="material-symbols-outlined text-[20px]">{icon}</span>
               </div>
             )}
@@ -62,7 +61,8 @@ Card.Section = function CardSection({ children, className, ...props }) {
   return (
     <div
       className={cn(
-        "p-4 rounded-[14px] lg-inset",
+        "p-4 rounded-[10px]",
+        "bg-bg border border-border-subtle",
         className
       )}
       {...props}
@@ -78,7 +78,7 @@ Card.Row = function CardRow({ children, className, ...props }) {
       className={cn(
         "p-3 -mx-3 px-3 transition-colors",
         "border-b border-border-subtle last:border-b-0",
-        "hover:bg-white/35 dark:hover:bg-white/5 rounded-[10px]",
+        "hover:bg-surface-2/50",
         className
       )}
       {...props}
@@ -99,7 +99,7 @@ Card.ListItem = function CardListItem({
       className={cn(
         "group flex items-center justify-between p-3 -mx-3 px-3",
         "border-b border-border-subtle last:border-b-0",
-        "hover:bg-white/35 dark:hover:bg-white/5 transition-colors rounded-[10px]",
+        "hover:bg-surface-2/50 transition-colors",
         className
       )}
       {...props}

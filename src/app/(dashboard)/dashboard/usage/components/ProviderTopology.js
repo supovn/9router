@@ -14,6 +14,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { AI_PROVIDERS } from "@/shared/constants/providers";
+import { APP_CONFIG } from "@/shared/constants/config";
 import { getProviderIconSrc, markProviderIconMissing } from "@/shared/utils/providerIcon";
 
 // Energy orbs + electric sparks along active edges
@@ -36,8 +37,8 @@ function ProviderNode({ data }) {
     <div
       className="flex items-center gap-2.5 px-4 py-2.5 rounded-[14px] border bg-surface transition-[border-color,box-shadow] duration-300"
       style={{
-        borderColor: active ? color : "var(--color-border)",
-        boxShadow: active ? `0 0 0 3px ${color}18, 0 0 22px ${color}38` : "none",
+        borderColor: active ? color : "color-mix(in srgb, var(--color-border) 65%, var(--color-text-muted))",
+        boxShadow: active ? `0 0 16px ${color}40` : "none",
         minWidth: "150px",
       }}
     >
@@ -104,12 +105,12 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
-// Center 9Router node — pulse/glow on card only (no expanding rings)
+// Center router node — pulse/glow on card only (no expanding rings)
 function RouterNode({ data }) {
   const powering = (data.activeCount || 0) > 0;
   return (
     <div
-      className={`relative z-[1] flex items-center justify-center px-5 py-3 rounded-[16px] border min-w-[130px] ${
+      className={`relative z-[1] flex items-center justify-center p-2.5 rounded-[16px] border ${
         powering
           ? "topology-router-core border-primary bg-gradient-to-br from-primary/25 via-amber-400/20 to-cyan-400/25"
           : "border-border bg-surface"
@@ -121,16 +122,14 @@ function RouterNode({ data }) {
       <Handle type="source" position={Position.Left} id="left" className="!bg-transparent !border-0 !w-0 !h-0" />
       <Handle type="source" position={Position.Right} id="right" className="!bg-transparent !border-0 !w-0 !h-0" />
 
-      <img
-        src="/favicon.svg"
-        alt="9Router"
-        className={`w-6 h-6 mr-2 ${powering ? "topology-router-icon" : ""}`}
-        loading="lazy"
-        decoding="async"
-      />
-      <span className={`text-sm font-bold ${powering ? "topology-router-label text-primary" : "text-text-main"}`}>
-        9Router
-      </span>
+      <div
+        className={`flex items-center justify-center size-8 rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 ${powering ? "topology-router-icon" : ""}`}
+        role="img"
+        aria-label={APP_CONFIG.name}
+        title={APP_CONFIG.name}
+      >
+        <span aria-hidden="true" className="material-symbols-outlined text-white text-[20px]">hub</span>
+      </div>
       {data.activeCount > 0 && (
         <span className="topology-router-badge ml-2 px-1.5 py-0.5 rounded-full bg-brand-600 text-white text-xs font-bold tabular-nums">
           {data.activeCount}
@@ -299,8 +298,8 @@ function MeasurementGuard() {
 function buildLayout(providers, activeSet, errorSet, reduceMotion = false) {
   const nodeW = 180;
   const nodeH = 30;
-  const routerW = 120;
-  const routerH = 44;
+  const routerW = 54; // icon-only router node: size-8 icon + p-2.5 + border
+  const routerH = 54;
   const nodeGap = 24;
 
   const count = providers.length;

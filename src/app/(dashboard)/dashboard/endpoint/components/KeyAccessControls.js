@@ -18,10 +18,17 @@ export function KeyAccessSummary({ access, onEdit }) {
   return (
     <button
       type="button"
-      className={`text-xs hover:underline ${denied ? "font-medium text-danger" : "text-text-muted hover:text-text-main"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium transition-colors ${
+        denied
+          ? "bg-red-500/10 text-red-600 hover:bg-red-500/15 dark:text-red-400"
+          : access?.restricted
+            ? "bg-brand-500/10 text-brand-600 hover:bg-brand-500/15 dark:text-brand-400"
+            : "bg-surface-2 text-text-muted hover:text-text-main"
+      }`}
       onClick={onEdit}
       title={count ? access.allow.join(", ") : "Edit model access"}
     >
+      <span aria-hidden="true" className="material-symbols-outlined text-[14px]">{access?.restricted ? "lock" : "lock_open"}</span>
       {!access?.restricted ? "All models" : denied ? "No models allowed" : `Selected only · ${count}`}
     </button>
   );

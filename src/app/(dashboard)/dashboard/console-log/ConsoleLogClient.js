@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Card, Button } from "@/shared/components";
+import { Button } from "@/shared/components";
 import { CONSOLE_LOG_CONFIG } from "@/shared/constants/config";
 
 const GREEN = "text-[#23D18B]";
@@ -85,28 +85,37 @@ export default function ConsoleLogClient() {
   }, [logs]);
 
   return (
-    <div className="">
-      <Card>
-        <div className="flex items-center justify-end px-4 pt-3 pb-2">
-          <Button size="sm" variant="outline" icon="delete" onClick={handleClear}>
-            Clear
-          </Button>
+    <div className="flex flex-1 min-h-0 flex-col gap-2 px-4 pb-4 pt-2">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-text-muted">
+          <span
+            aria-hidden="true"
+            className={`size-2 rounded-full ${connected ? "bg-green-500" : "bg-red-500"}`}
+          />
+          <span>{connected ? "Live" : "Disconnected"}</span>
+          <span aria-hidden="true">·</span>
+          <span>{logs.length} lines</span>
         </div>
-        <div
-          ref={logRef}
-          role="log" aria-live="polite" className="bg-[#38383A] rounded-b-[14px] p-4 text-xs font-mono h-[calc(100dvh-14rem)] min-h-[280px] overflow-y-auto"
-        >
-          {logs.length === 0 ? (
-            <span className={MUTED}>No console logs yet.</span>
-          ) : (
-            <div className="space-y-0.5">
-              {logs.map((entry, i) => (
-                <div key={i}>{renderEntry(entry)}</div>
-              ))}
+        <Button size="sm" variant="ghost" icon="delete" onClick={handleClear}>
+          Clear
+        </Button>
+      </div>
+      <div
+        ref={logRef}
+        role="log"
+        aria-live="polite"
+        className="bg-[#1e1e1e] rounded-[10px] px-4 py-3 text-xs font-mono leading-5 flex-1 min-h-0 overflow-y-auto"
+      >
+        {logs.length === 0 ? (
+          <span className={MUTED}>No console logs yet.</span>
+        ) : (
+          logs.map((entry, i) => (
+            <div key={i} className="whitespace-pre-wrap wrap-break-word">
+              {renderEntry(entry)}
             </div>
-          )}
-        </div>
-      </Card>
+          ))
+        )}
+      </div>
     </div>
   );
 }

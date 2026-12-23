@@ -48,7 +48,7 @@ export default function DonateModal({ isOpen, onClose }) {
         aria-modal="true"
         aria-label="Support 9Router"
         tabIndex={-1}
-        className="relative w-full lg-glass-strong rounded-[28px] lg-materialize max-w-3xl flex flex-col max-h-[85vh]"
+        className="relative w-full bg-surface border border-border rounded-[14px] lg-materialize max-w-3xl flex flex-col max-h-[85vh]"
       >
         <div className="flex items-center justify-between p-3 border-b border-border">
           <h2 className="text-lg font-semibold text-text-main flex items-center gap-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Card, Button, ModelSelectModal, ManualConfigModal } from "@/shared/components";
+import { Card, Button, Input, ModelSelectModal, ManualConfigModal, Select } from "@/shared/components";
 import Image from "next/image";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
@@ -621,44 +621,51 @@ export default function GenericCliToolCard({
                                 className="flex w-full flex-wrap items-center gap-1.5 rounded-[14px] lg-inset px-3 py-1.5 text-xs text-text-main"
                               >
                                 <span className="min-w-0 flex-1 basis-40 truncate">{modelId}</span>
-                                <select
+                                <Select
+                                  size="sm"
                                   value={caps.contextWindow}
                                   onChange={(e) => setModelCap(modelId, "contextWindow", e.target.value)}
                                   title="Context window"
-                                  className="lg-select-compact shrink-0 rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50"
-                                >
-                                  {capOptions(PI_CONTEXT_WINDOWS, caps.contextWindow).map((n) => (
-                                    <option key={n} value={n}>{formatTokens(n)} ctx</option>
-                                  ))}
-                                </select>
-                                <select
+                                  aria-label="Context window"
+                                  options={capOptions(PI_CONTEXT_WINDOWS, caps.contextWindow).map((n) => ({
+                                    value: n,
+                                    label: `${formatTokens(n)} ctx`,
+                                  }))}
+                                  className="shrink-0"
+                                />
+                                <Select
+                                  size="sm"
                                   value={caps.maxTokens}
                                   onChange={(e) => setModelCap(modelId, "maxTokens", e.target.value)}
                                   title="Max output tokens"
-                                  className="lg-select-compact rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50"
-                                >
-                                  {capOptions(PI_MAX_TOKENS, caps.maxTokens).map((n) => (
-                                    <option key={n} value={n}>{formatTokens(n)} out</option>
-                                  ))}
-                                </select>
-                                <select
+                                  aria-label="Max output tokens"
+                                  options={capOptions(PI_MAX_TOKENS, caps.maxTokens).map((n) => ({
+                                    value: n,
+                                    label: `${formatTokens(n)} out`,
+                                  }))}
+                                />
+                                <Select
+                                  size="sm"
                                   value={piInputHasImage(caps) ? "text+image" : "text"}
                                   onChange={(e) => setModelInput(modelId, e.target.value)}
                                   title="Model input"
-                                  className="lg-select-compact rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50"
-                                >
-                                  <option value="text">Text</option>
-                                  <option value="text+image">Text+Vision</option>
-                                </select>
-                                <select
+                                  aria-label="Model input"
+                                  options={[
+                                    { value: "text", label: "Text" },
+                                    { value: "text+image", label: "Text+Vision" },
+                                  ]}
+                                />
+                                <Select
+                                  size="sm"
                                   value={caps.reasoning ? "on" : "off"}
                                   onChange={(e) => setModelReasoning(modelId, e.target.value === "on")}
                                   title="Thinking support"
-                                  className="lg-select-compact rounded-full border border-border bg-surface px-2 py-0.5 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary/50"
-                                >
-                                  <option value="off">No thinking</option>
-                                  <option value="on">Thinking</option>
-                                </select>
+                                  aria-label="Thinking support"
+                                  options={[
+                                    { value: "off", label: "No thinking" },
+                                    { value: "on", label: "Thinking" },
+                                  ]}
+                                />
                                 <button
                                   type="button"
                                   onClick={() => handleRemoveModel(modelId)}
@@ -733,12 +740,13 @@ export default function GenericCliToolCard({
                     <span className="text-xs font-medium text-text-muted sm:text-right">Model</span>
                     <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                     <div className="relative w-full min-w-0">
-                      <input
-                        type="text"
+                      <Input
+                        size="sm"
                         value={selectedModel}
                         onChange={(e) => setSelectedModel(e.target.value)}
                         placeholder="provider/model-id"
-                        className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+                        className="w-full min-w-0"
+                        inputClassName="pr-7"
                       />
                       {selectedModel && (
                         <button

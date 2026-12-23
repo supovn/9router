@@ -46,8 +46,8 @@
   --color-sidebar: rgba(244, 241, 236, 0.85);
 
   /* Borders — hairline, tuned for glass */
-  --color-border: rgba(15, 23, 42, 0.09);
-  --color-border-subtle: rgba(15, 23, 42, 0.05);
+  --color-border: #b4b9c0;
+  --color-border-subtle: #d1d5db;
 
   /* Text */
   --color-text: #0a0a0a;
@@ -104,8 +104,8 @@
   --color-surface-3: rgba(255, 255, 255, 0.12);
   --color-sidebar: rgba(30, 30, 30, 0.85);
 
-  --color-border: rgba(255, 255, 255, 0.09);
-  --color-border-subtle: rgba(255, 255, 255, 0.06);
+  --color-border: #444444;
+  --color-border-subtle: #333333;
 
   --color-text: #ededed;
   --color-text-main: #ededed;
@@ -196,8 +196,8 @@ select {
   --color-surface-dark: #262626;
   --color-sidebar-light: #F4F1EC;
   --color-sidebar-dark: #1F1F1E;
-  --color-border-light: #e5e7eb;
-  --color-border-dark: #333333;
+  --color-border-light: #b4b9c0;
+  --color-border-dark: #444444;
   --color-text-main-light: #0a0a0a;
   --color-text-main-dark: #ededed;
   --color-text-muted-light: #6B7280;
@@ -1341,4 +1341,14 @@ html.lg-sidebar-open .lg-scroll-region {
   [class*="animate-blob"] {
     animation: none !important;
   }
+}
+
+/* Flat pages: drop every shadow (cards, insets, buttons, hover lift, inline
+   modals) inside. Focused elements are skipped: Tailwind draws focus rings
+   with box-shadow, and keyboard users need them. */
+.no-shadow :where(*:not(:focus):not(:focus-visible)),
+.no-shadow :where(*)::before,
+.no-shadow :where(*)::after,
+.no-shadow {
+  box-shadow: none !important;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Card, Button, ModelSelectModal, ManualConfigModal, Tooltip } from "@/shared/components";
+import { Card, Button, Input, ModelSelectModal, ManualConfigModal, Tooltip, Select } from "@/shared/components";
 import Image from "next/image";
 import BaseUrlSelect from "./BaseUrlSelect";
 import { rememberEndpoint } from "./cliEndpointPresets";
@@ -392,14 +392,15 @@ export default function ClaudeToolCard({
                     <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
                     <div className="flex items-center gap-2 min-w-0">
                       <div className="relative flex-1 min-w-0">
-                        <input
+                        <Input
                           id={`claude-${model.alias}`}
-                          type="text"
+                          size="sm"
                           value={modelMappings[model.alias] || ""}
                           onChange={(e) => onModelMappingChange(model.alias, e.target.value)}
                           placeholder={model.placeholder || "provider/model-id"}
                           aria-invalid={model === COMPACT_MODEL && invalidCompactModel}
-                          className="h-9 w-full min-w-0 rounded-full pl-3 pr-8 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25"
+                          className="w-full min-w-0"
+                          inputClassName="pr-7"
                         />
                         {modelMappings[model.alias] && (
                           <button
@@ -436,13 +437,15 @@ export default function ClaudeToolCard({
 
                 {/* Auto-compact window */}
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[8rem_auto_1fr] sm:items-center sm:gap-2">
-                  <span className="text-xs font-medium text-text-muted sm:text-right">Auto-compact</span>
-                  <span className="material-symbols-outlined hidden text-text-muted sm:inline" style={{ fontSize: "14px" }}>arrow_forward</span>
-                  <select value={autoCompactWindow} onChange={(e) => setAutoCompactWindow(e.target.value)} className="h-9 w-full min-w-0 rounded-full px-3 text-xs text-text-main lg-inset focus:outline-none focus:ring-2 focus:ring-brand-500/25">
-                    {CONTEXT_OPTIONS.map((opt) => (
-                      <option key={opt.label} value={opt.value}>{opt.label}</option>
-                    ))}
-                  </select>
+                  <span className="text-xs font-semibold text-text-main sm:text-right sm:text-sm">Auto-compact</span>
+                  <span className="material-symbols-outlined hidden text-text-muted text-[14px] sm:inline">arrow_forward</span>
+                  <Select
+                    size="sm"
+                    value={autoCompactWindow}
+                    onChange={(e) => setAutoCompactWindow(e.target.value)}
+                    options={CONTEXT_OPTIONS}
+                    className="w-full min-w-0"
+                  />
                 </div>
 
                 {/* 1M context */}
