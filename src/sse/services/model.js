@@ -1,6 +1,6 @@
 // Re-export from open-sse with localDb integration
-import { getModelAliases, getComboByName, getProviderNodes, getProviderConnections } from "@/lib/localDb";
-import { parseModel as parseModelCore, resolveModelAliasFromMap, getModelInfoCore } from "open-sse/services/model.js";
+import { getModelAliases, getComboByName, getProviderNodes, getProviderConnections, getVirtualModels } from "@/lib/localDb";
+import { parseModel as parseModelCore, resolveModelAliasFromMap, getModelInfoCore, resolveProviderAlias } from "open-sse/services/model.js";
 import REGISTRY from "open-sse/providers/registry/index.js";
 
 // Local provider alias overrides (HMR-friendly, applied on top of open-sse map)
@@ -32,10 +32,32 @@ export async function resolveModelAlias(alias) {
   return resolveModelAliasFromMap(alias, aliases);
 }
 
+// Virtual model ids are per-provider ("cc/claude-opus-5") and point at any
+// "provider/model" target. The id may itself contain "/" ("cc/deepseek/r1").
+// A call without the provider prefix ("claude-opus-5", "deepseek/r1") matches by id alone.
+// ponytail: "(level)" thinking suffix on a virtual id is not stripped; add when needed.
+const MAX_VIRTUAL_HOPS = 4;
+
+export async function getModelInfo(modelStr, hops = 0) {
+  const info = await getModelInfoBase(modelStr);
+  if (!info?.provider || hops >= MAX_VIRTUAL_HOPS) return info;
+  let virtuals;
+  try {
+    virtuals = await getVirtualModels();
+  } catch {
+    return info; // DB unreadable: route as-is
+  }
+  if (!virtuals?.length) return info;
+  const hit = virtuals.find((v) => v.id === info.model && resolveProviderAlias(v.providerAlias) === info.provider)
+    // Unprefixed match must not hijack a real "provider/model" call (e.g. "openai/gpt-4o").
+    || (!RESERVED_PROVIDER_PREFIXES.has(modelStr.split("/")[0]) && virtuals.find((v) => v.id === modelStr));
+  return hit?.target ? getModelInfo(hit.target, hops + 1) : info;
+}
+
 /**
  * Get full model info (parse or resolve)
  */
-export async function getModelInfo(modelStr) {
+async function getModelInfoBase(modelStr) {
   const parsed = parseModel(modelStr);
 
   if (!parsed.isAlias) {

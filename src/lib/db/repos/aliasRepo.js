@@ -5,6 +5,7 @@ import { makeKv } from "../helpers/kvStore.js";
 const aliasKv = makeKv("modelAliases");
 const customKv = makeKv("customModels");
 const mitmKv = makeKv("mitmAlias");
+const virtualKv = makeKv("virtualModels");
 
 // modelAliases: key=alias, value=modelString
 export async function getModelAliases() {
@@ -84,4 +85,18 @@ export async function getMitmAlias(toolName) {
 
 export async function setMitmAliasAll(toolName, mappings) {
   await mitmKv.set(toolName, mappings || {});
+}
+
+// virtualModels: key=`${providerAlias}|${id}`, value={ providerAlias, id, target }
+// target is a full "provider/model" string, may point at another provider.
+export async function getVirtualModels() {
+  return Object.values(await virtualKv.getAll());
+}
+
+export async function setVirtualModel({ providerAlias, id, target }) {
+  await virtualKv.set(`${providerAlias}|${id}`, { providerAlias, id, target });
+}
+
+export async function deleteVirtualModel(providerAlias, id) {
+  await virtualKv.remove(`${providerAlias}|${id}`);
 }

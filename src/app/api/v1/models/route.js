@@ -7,7 +7,7 @@ import {
   isAnthropicCompatibleProvider,
   isOpenAICompatibleProvider,
 } from "@/shared/constants/providers";
-import { getProviderConnections, getCombos, getCustomModels, getModelAliases } from "@/lib/localDb";
+import { getProviderConnections, getCombos, getCustomModels, getModelAliases, getVirtualModels } from "@/lib/localDb";
 import { readProviderCatalogs } from "@/lib/db/repos/connectionsRepo.js";
 import { activeCatalogProviders, catalogModelsByProvider, selectCatalogAccount, supportsLiveCatalog } from "@/shared/utils/selectableModels";
 import { getDisabledModels } from "@/lib/disabledModelsDb";
@@ -463,6 +463,13 @@ export async function buildModelsList(kindFilter, options = {}) {
     console.log("Could not fetch model aliases");
   }
 
+  let virtualModels = [];
+  try {
+    virtualModels = await getVirtualModels();
+  } catch (e) {
+    console.log("Could not fetch virtual models");
+  }
+
   let disabledByAlias = {};
   try {
     disabledByAlias = await getDisabledModels();
@@ -746,7 +753,11 @@ export async function buildModelsList(kindFilter, options = {}) {
         })
         .filter((modelId) => typeof modelId === "string" && modelId.trim() !== "");
 
-      const mergedModelIds = Array.from(new Set([...modelIds, ...customModelIds, ...aliasModelIds]));
+      const virtualModelIds = virtualModels
+        .filter((v) => v?.id && [outputAlias, staticAlias, providerId].includes(v.providerAlias))
+        .map((v) => v.id);
+
+      const mergedModelIds = Array.from(new Set([...modelIds, ...customModelIds, ...aliasModelIds, ...virtualModelIds]));
 
       for (const modelId of mergedModelIds) {
         // Resolve kind: prefer custom/live metadata, then static, then ID heuristics.

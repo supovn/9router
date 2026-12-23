@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { getPreferredLocale } from "@/i18n/preference";
-import { LOCALE_FLAGS } from "@/shared/constants/locales";
 import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function HeaderLanguage() {
@@ -19,13 +18,14 @@ export default function HeaderLanguage() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex size-8 items-center justify-center rounded-full text-text-muted hover:text-text-main hover:bg-white/45 dark:hover:bg-white/8 transition-all"
-        title="Language"
-        aria-label="Change language"
+        title={`Language: ${locale}`}
+        aria-label={`Change language (current: ${locale})`}
         aria-haspopup="dialog"
         aria-expanded={open}
         data-i18n-skip="true"
       >
-        <span className="text-lg leading-none">{LOCALE_FLAGS[locale] || "🌐"}</span>
+        {/* Flag emoji render as letters ("US") on Windows and sit off the icon baseline */}
+        <span aria-hidden="true" className="material-symbols-outlined" style={{ fontSize: "18px" }}>language</span>
       </button>
 
       <LanguageSwitcher

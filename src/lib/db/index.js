@@ -45,6 +45,7 @@ export {
   getModelAliases, setModelAlias, deleteModelAlias,
   getCustomModels, addCustomModel, deleteCustomModel,
   getMitmAlias, setMitmAliasAll,
+  getVirtualModels, setVirtualModel, deleteVirtualModel,
 } from "./repos/aliasRepo.js";
 
 // Pricing

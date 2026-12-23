@@ -18,6 +18,7 @@ import { applyQoderModelNames, getProviderCustomModelRows } from "@/shared/utils
 import ModelRow from "./ModelRow";
 import PassthroughModelsSection from "./PassthroughModelsSection";
 import CompatibleModelsSection from "./CompatibleModelsSection";
+import VirtualModelsSection from "./VirtualModelsSection";
 import ConnectionRow from "./ConnectionRow";
 import AddApiKeyModal from "./AddApiKeyModal";
 import EditCompatibleNodeModal from "./EditCompatibleNodeModal";
@@ -1907,6 +1908,13 @@ export default function ProviderDetailPage() {
         )}
         {renderModelsSection()}
       </Card>
+
+      <VirtualModelsSection
+        providerStorageAlias={providerStorageAlias}
+        providerDisplayAlias={providerDisplayAlias}
+        copied={copied}
+        onCopy={copy}
+      />
 
       {bulkActionModal}
 
